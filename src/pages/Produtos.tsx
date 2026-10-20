@@ -82,59 +82,101 @@ export const Produtos = () => {
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-gray-50 border-b border-gray-200">
-            <tr>
-              <th className="p-4 font-semibold text-gray-600">Código</th>
-              <th className="p-4 font-semibold text-gray-600">Nome</th>
-              <th className="p-4 font-semibold text-gray-600">Animal</th>
-              <th className="p-4 font-semibold text-gray-600">Stock</th>
-              <th className="p-4 font-semibold text-gray-600">Preço Venda</th>
-              <th className="p-4 font-semibold text-gray-600 text-center">Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredProducts.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="p-8 text-center text-gray-500">
-                  Nenhum produto encontrado. Adicione a primeira ração!
-                </td>
-              </tr>
-            ) : (
-              filteredProducts.map((product) => (
-                <tr key={product.id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
-                  <td className="p-4 text-gray-600">{product.code}</td>
-                  <td className="p-4 font-medium text-gray-800">{product.name}</td>
-                  <td className="p-4 text-gray-600">{product.animalType}</td>
-                  <td className="p-4">
-                    <span className={`px-2 py-1 rounded-full text-xs font-semibold ${product.stock <= product.minStock ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
-                      {product.stock} un
-                    </span>
-                  </td>
-                  <td className="p-4 text-gray-800 font-medium">{formatCurrency(product.salePrice)}</td>
-                  <td className="p-4 flex justify-center gap-2">
+      {filteredProducts.length === 0 ? (
+        <div className="bg-white p-8 rounded-lg shadow-sm border border-gray-200 text-center text-gray-500">
+          Nenhum produto encontrado. Adicione a primeira ração!
+        </div>
+      ) : (
+        <>
+          {/* 1. TABELA PARA COMPUTADOR (Desktop) */}
+          <div className="hidden md:block bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-gray-50 border-b border-gray-200">
+                <tr>
+                  <th className="p-4 font-semibold text-gray-600">Código</th>
+                  <th className="p-4 font-semibold text-gray-600">Nome</th>
+                  <th className="p-4 font-semibold text-gray-600">Animal</th>
+                  <th className="p-4 font-semibold text-gray-600">Stock</th>
+                  <th className="p-4 font-semibold text-gray-600">Preço Venda</th>
+                  <th className="p-4 font-semibold text-gray-600 text-center">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredProducts.map((product) => (
+                  <tr key={product.id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
+                    <td className="p-4 text-gray-600">{product.code}</td>
+                    <td className="p-4 font-medium text-gray-800">{product.name}</td>
+                    <td className="p-4 text-gray-600">{product.animalType}</td>
+                    <td className="p-4">
+                      <span className={`px-2 py-1 rounded-full text-xs font-semibold ${product.stock <= product.minStock ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
+                        {product.stock} un
+                      </span>
+                    </td>
+                    <td className="p-4 text-gray-800 font-medium">{formatCurrency(product.salePrice)}</td>
+                    <td className="p-4 flex justify-center gap-2">
+                      <button 
+                        onClick={() => handleOpenEditModal(product)} 
+                        className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                        title="Editar Produto"
+                      >
+                        <Edit className="w-4 h-4" />
+                      </button>
+                      <button 
+                        onClick={() => handleDelete(product.id)} 
+                        className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                        title="Apagar Produto"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* 2. CARDS PARA TELEMÓVEL (Mobile - Sem cortes) */}
+          <div className="md:hidden space-y-3">
+            {filteredProducts.map((product) => (
+              <div key={product.id} className="bg-white p-4 rounded-lg shadow-sm border border-gray-200 flex flex-col gap-3">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <span className="text-xs font-semibold text-gray-400">Cód: {product.code}</span>
+                    <h3 className="font-bold text-gray-800 text-base">{product.name}</h3>
+                  </div>
+                  <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${product.stock <= product.minStock ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
+                    {product.stock} un
+                  </span>
+                </div>
+
+                <div className="flex justify-between items-center text-sm border-t border-gray-100 pt-2">
+                  <div>
+                    <span className="text-xs text-gray-500 block">Animal: <strong className="text-gray-700">{product.animalType}</strong></span>
+                    <span className="text-xs text-gray-500 block mt-0.5">Preço: <strong className="text-brand-600 font-bold">{formatCurrency(product.salePrice)}</strong></span>
+                  </div>
+
+                  <div className="flex gap-2">
                     <button 
                       onClick={() => handleOpenEditModal(product)} 
-                      className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                      className="p-2 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
                       title="Editar Produto"
                     >
                       <Edit className="w-4 h-4" />
                     </button>
                     <button 
                       onClick={() => handleDelete(product.id)} 
-                      className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                      className="p-2 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
                       title="Apagar Produto"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
 
       <ProductModal 
         isOpen={isModalOpen} 

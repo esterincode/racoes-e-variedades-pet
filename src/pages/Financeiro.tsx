@@ -130,67 +130,115 @@ export const Financeiro = () => {
         <DollarSign className={`w-8 h-8 ${tab === 'receivable' ? 'text-brand-200' : 'text-red-200'}`} />
       </div>
 
-      {/* Tabela de Contas */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-gray-50 border-b border-gray-200">
-            <tr>
-              <th className="p-4 font-semibold text-gray-600">Descrição / Fornecedor</th>
-              {tab === 'receivable' && <th className="p-4 font-semibold text-gray-600">Cliente</th>}
-              <th className="p-4 font-semibold text-gray-600">Data de Vencimento</th>
-              <th className="p-4 font-semibold text-gray-600">Valor</th>
-              <th className="p-4 font-semibold text-gray-600">Estado</th>
-              <th className="p-4 font-semibold text-gray-600 text-center">Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredAccounts.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="p-8 text-center text-gray-500">
-                  Nenhum registo encontrado nesta categoria.
-                </td>
-              </tr>
-            ) : (
-              filteredAccounts.map((acc) => (
-                <tr key={acc.id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
-                  <td className="p-4 font-medium text-gray-800">{acc.description}</td>
-                  {tab === 'receivable' && <td className="p-4 text-gray-600">{acc.customerName || 'Consumidor Final'}</td>}
-                  <td className="p-4 text-gray-600">{new Date(acc.dueDate).toLocaleDateString('pt-BR')}</td>
-                  <td className="p-4 font-bold text-gray-800">{formatCurrency(acc.amount)}</td>
-                  <td className="p-4">
-                    <span className={`px-2 py-1 rounded-full text-xs font-semibold ${acc.status === 'paid' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
-                      {acc.status === 'paid' ? 'Pago / Recebido' : 'Pendente'}
-                    </span>
-                  </td>
-                  <td className="p-4 flex justify-center gap-2">
-                    <button 
-                      onClick={() => handleToggleStatus(acc.id, acc.status)}
-                      className={`p-2 rounded-lg transition-colors ${acc.status === 'paid' ? 'text-amber-600 hover:bg-amber-50' : 'text-green-600 hover:bg-green-50'}`}
-                      title={acc.status === 'paid' ? 'Marcar como Pendente' : 'Marcar como Pago'}
-                    >
-                      <CheckCircle className="w-4 h-4" />
-                    </button>
-                    <button 
-                      onClick={() => handleOpenEditModal(acc)}
-                      className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                      title="Editar registo"
-                    >
-                      <Edit className="w-4 h-4" />
-                    </button>
-                    <button 
-                      onClick={() => handleDelete(acc.id)}
-                      className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                      title="Apagar registo"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </td>
+      {filteredAccounts.length === 0 ? (
+        <div className="bg-white p-8 rounded-lg shadow-sm border border-gray-200 text-center text-gray-500">
+          Nenhum registo encontrado nesta categoria.
+        </div>
+      ) : (
+        <>
+          {/* 1. TABELA PARA COMPUTADOR (Desktop) */}
+          <div className="hidden md:block bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-gray-50 border-b border-gray-200">
+                <tr>
+                  <th className="p-4 font-semibold text-gray-600">Descrição / Fornecedor</th>
+                  {tab === 'receivable' && <th className="p-4 font-semibold text-gray-600">Cliente</th>}
+                  <th className="p-4 font-semibold text-gray-600">Data de Vencimento</th>
+                  <th className="p-4 font-semibold text-gray-600">Valor</th>
+                  <th className="p-4 font-semibold text-gray-600">Estado</th>
+                  <th className="p-4 font-semibold text-gray-600 text-center">Ações</th>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+              </thead>
+              <tbody>
+                {filteredAccounts.map((acc) => (
+                  <tr key={acc.id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
+                    <td className="p-4 font-medium text-gray-800">{acc.description}</td>
+                    {tab === 'receivable' && <td className="p-4 text-gray-600">{acc.customerName || 'Consumidor Final'}</td>}
+                    <td className="p-4 text-gray-600">{new Date(acc.dueDate).toLocaleDateString('pt-BR')}</td>
+                    <td className="p-4 font-bold text-gray-800">{formatCurrency(acc.amount)}</td>
+                    <td className="p-4">
+                      <span className={`px-2 py-1 rounded-full text-xs font-semibold ${acc.status === 'paid' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
+                        {acc.status === 'paid' ? 'Pago / Recebido' : 'Pendente'}
+                      </span>
+                    </td>
+                    <td className="p-4 flex justify-center gap-2">
+                      <button 
+                        onClick={() => handleToggleStatus(acc.id, acc.status)}
+                        className={`p-2 rounded-lg transition-colors ${acc.status === 'paid' ? 'text-amber-600 hover:bg-amber-50' : 'text-green-600 hover:bg-green-50'}`}
+                        title={acc.status === 'paid' ? 'Marcar como Pendente' : 'Marcar como Pago'}
+                      >
+                        <CheckCircle className="w-4 h-4" />
+                      </button>
+                      <button 
+                        onClick={() => handleOpenEditModal(acc)}
+                        className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                        title="Editar registo"
+                      >
+                        <Edit className="w-4 h-4" />
+                      </button>
+                      <button 
+                        onClick={() => handleDelete(acc.id)}
+                        className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                        title="Apagar registo"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* 2. CARDS PARA TELEMÓVEL (Mobile - Sem cortes) */}
+          <div className="md:hidden space-y-3">
+            {filteredAccounts.map((acc) => (
+              <div key={acc.id} className="bg-white p-4 rounded-lg shadow-sm border border-gray-200 flex flex-col gap-3">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <h3 className="font-bold text-gray-800 text-base">{acc.description}</h3>
+                    {tab === 'receivable' && (
+                      <span className="text-xs text-gray-500 block">Cliente: <strong className="text-gray-700">{acc.customerName || 'Consumidor Final'}</strong></span>
+                    )}
+                  </div>
+                  <span className="font-bold text-gray-900 text-base">{formatCurrency(acc.amount)}</span>
+                </div>
+
+                <div className="flex justify-between items-center text-xs text-gray-500 border-t border-gray-100 pt-2">
+                  <span>Vencimento: <strong className="text-gray-700">{new Date(acc.dueDate).toLocaleDateString('pt-BR')}</strong></span>
+                  <span className={`px-2 py-0.5 rounded-full font-semibold ${acc.status === 'paid' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
+                    {acc.status === 'paid' ? 'Pago / Recebido' : 'Pendente'}
+                  </span>
+                </div>
+
+                <div className="flex justify-end gap-2 border-t border-gray-100 pt-2">
+                  <button 
+                    onClick={() => handleToggleStatus(acc.id, acc.status)}
+                    className={`p-2 rounded-lg transition-colors ${acc.status === 'paid' ? 'text-amber-600 bg-amber-50 hover:bg-amber-100' : 'text-green-600 bg-green-50 hover:bg-green-100'}`}
+                    title={acc.status === 'paid' ? 'Marcar como Pendente' : 'Marcar como Pago'}
+                  >
+                    <CheckCircle className="w-4 h-4" />
+                  </button>
+                  <button 
+                    onClick={() => handleOpenEditModal(acc)}
+                    className="p-2 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
+                    title="Editar registo"
+                  >
+                    <Edit className="w-4 h-4" />
+                  </button>
+                  <button 
+                    onClick={() => handleDelete(acc.id)}
+                    className="p-2 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
+                    title="Apagar registo"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
 
       {/* Modal para Adicionar ou Editar Conta */}
       {isModalOpen && (
