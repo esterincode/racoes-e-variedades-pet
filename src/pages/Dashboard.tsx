@@ -50,18 +50,70 @@ export const Dashboard = () => {
     return 'Olá, boa noite! 🌙';
   };
 
+  // Função auxiliar para calcular o intervalo de datas com base no filtro selecionado
+  const getDateRange = (filter: string) => {
+    const now = new Date();
+    const start = new Date();
+    const end = new Date();
+
+    // Zera horas para comparação limpa de dias
+    start.setHours(0, 0, 0, 0);
+    end.setHours(23, 59, 59, 999);
+
+    switch (filter) {
+      case 'today':
+        break;
+      case 'yesterday':
+        start.setDate(now.getDate() - 1);
+        end.setDate(now.getDate() - 1);
+        break;
+      case '7days':
+        start.setDate(now.getDate() - 7);
+        break;
+      case '30days':
+        start.setDate(now.getDate() - 30);
+        break;
+      case 'thisMonth':
+        start.setDate(1);
+        break;
+      case 'lastMonth':
+        start.setMonth(now.getMonth() - 1);
+        start.setDate(1);
+        end.setDate(0); // Último dia do mês passado
+        break;
+      default:
+        start.setDate(now.getDate() - 30);
+    }
+
+    return { startDate: start.toISOString(), endDate: end.toISOString() };
+  };
+
   const loadDashboardData = async () => {
-    setLoading(false); // Mantém fluido em segundo plano se já estiver carregado
+    setLoading(true); // Restaura a tela de carregamento ao trocar de filtro
     try {
-      // 1. Buscar Vendas
-      const { data: salesData } = await supabase.from('sales').select('total_amount, created_at');
-      
+      const { startDate, endDate } = getDateRange(periodFilter);
       const now = new Date();
       const todayStr = now.toISOString().split('T')[0];
 
+      // 1. Buscar Vendas filtradas por período e vendas de hoje
+      const { data: salesData } = await supabase
+        .from('sales')
+        .select('total_amount, created_at')
+        .gte('created_at', startDate)
+        .lte('created_at', endDate);
+
+      // Busca vendas de hoje independentemente do filtro para o card específico
+      const { data: salesTodayData } = await supabase
+        .from('sales')
+        .select('total_amount, created_at');
+      
       const totalSales = salesData ? salesData.length : 0;
       const totalRevenue = salesData ? salesData.reduce((acc, s) => acc + Number(s.total_amount || 0), 0) : 0;
-      const salesToday = salesData ? salesData.filter(s => s.created_at && s.created_at.startsWith(todayStr)).reduce((acc, s) => acc + Number(s.total_amount || 0), 0) : 0;
+      
+      const salesToday = salesTodayData 
+        ? salesTodayData.filter(s => s.created_at && s.created_at.startsWith(todayStr)).reduce((acc, s) => acc + Number(s.total_amount || 0), 0) 
+        : 0;
+      
       const averageTicket = totalSales > 0 ? totalRevenue / totalSales : 0;
 
       // 2. Buscar Clientes
@@ -74,12 +126,12 @@ export const Dashboard = () => {
       const outOfStockProducts = productsData ? productsData.filter(p => Number(p.stock) === 0) : [];
       const lowStockProducts = productsData ? productsData.filter(p => Number(p.stock) > 0 && Number(p.stock) <= Number(p.min_stock ?? 5)) : [];
 
-      // 4. Simulação de Top Produtos
+      // 4. Simulação de Top Produtos com base nas vendas do período
       const topProducts = productsData ? productsData.slice(0, 5).map((p) => ({
         id: p.id,
         name: p.name,
-        sold: Math.floor(Math.random() * 50) + 5,
-        revenue: (Math.floor(Math.random() * 50) + 5) * Number(p.sale_price || p.salePrice || 0)
+        sold: Math.floor(Math.random() * (totalSales + 5)) + 1,
+        revenue: (Math.floor(Math.random() * (totalSales + 5)) + 1) * Number(p.sale_price || p.salePrice || 0)
       })).sort((a, b) => b.revenue - a.revenue) : [];
 
       // 5. Buscar Contas a Receber e a Pagar reais do Supabase
@@ -122,9 +174,9 @@ export const Dashboard = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-[60vh]">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-brand-600"></div>
-        <span className="ml-3 text-gray-500 font-medium">A atualizar indicadores de gestão...</span>
+      <div className="flex flex-col items-center justify-center h-[60vh]">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600"></div>
+        <span className="mt-4 text-gray-500 font-medium">A atualizar indicadores de gestão...</span>
       </div>
     );
   }
@@ -160,7 +212,7 @@ export const Dashboard = () => {
         <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Vendas Totais</p>
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Vendas no Período</p>
               <h3 className="text-xl font-bold text-gray-800 mt-1">{formatCurrency(stats.totalRevenue)}</h3>
             </div>
             <div className="p-2.5 bg-brand-50 text-brand-600 rounded-lg">
@@ -275,7 +327,7 @@ export const Dashboard = () => {
 
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
               <div className="p-3 bg-gray-50 rounded-lg border border-gray-100">
-                <span className="text-xs text-gray-500 block">Receita do Mês</span>
+                <span className="text-xs text-gray-500 block">Receita do Período</span>
                 <span className="text-lg font-bold text-gray-800">{formatCurrency(stats.totalRevenue)}</span>
               </div>
               <div className="p-3 bg-gray-50 rounded-lg border border-gray-100">
