@@ -72,7 +72,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children, activeTab, set
           <div className="p-5 border-b border-gray-100 flex items-center gap-3">
             <img src="/ICONEPET.png" alt="Logótipo" className="w-10 h-10 object-contain rounded-xl shadow-sm" />
             <div>
-              <h1 className="font-bold text-gray-800 text-sm leading-tight">{storeName}</h1>
+              <h1 className="font-bold text-gray-800 text-sm leading-tight">Pet Rações e Variedades</h1>
               <span className="text-xs text-amber-600 font-medium">Sistema Comercial</span>
             </div>
           </div>
