@@ -26,19 +26,32 @@ export const Dashboard = () => {
     topProducts: [] as any[]
   });
 
+  // Atualiza sempre que o filtro muda ou quando recebe o evento de sincronização global
   useEffect(() => {
     loadDashboardData();
+
+    const handleStorageUpdate = () => {
+      loadDashboardData();
+    };
+
+    window.addEventListener('storage', handleStorageUpdate);
+    window.addEventListener('focus', handleStorageUpdate);
+
+    return () => {
+      window.removeEventListener('storage', handleStorageUpdate);
+      window.removeEventListener('focus', handleStorageUpdate);
+    };
   }, [periodFilter]);
 
-const getGreeting = () => {
+  const getGreeting = () => {
     const hour = new Date().getHours();
-    if (hour >= 5 && hour < 12) return 'Olá, Bom dia! ☀️';
-    if (hour >= 12 && hour < 18) return 'Olá, Boa tarde! 🌤️';
-    return 'Olá, Boa noite! 🌙';
+    if (hour >= 5 && hour < 12) return 'Olá, bom dia! ☀️';
+    if (hour >= 12 && hour < 18) return 'Olá, boa tarde! 🌤️';
+    return 'Olá, boa noite! 🌙';
   };
 
   const loadDashboardData = async () => {
-    setLoading(true);
+    setLoading(false); // Mantém fluido em segundo plano se já estiver carregado
     try {
       // 1. Buscar Vendas
       const { data: salesData } = await supabase.from('sales').select('total_amount, created_at');
@@ -120,10 +133,10 @@ const getGreeting = () => {
     <div className="space-y-6">
       {/* Cabeçalho e Filtro por Período */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-4 rounded-lg shadow-sm border border-gray-200">
-<div>
-  <h2 className="text-2xl font-bold text-gray-800">{getGreeting()}</h2>
-  <p className="text-sm text-gray-500">Visão geral e desempenho comercial da Pet Rações e Variedades</p>
-</div>
+        <div>
+          <h2 className="text-2xl font-bold text-gray-800">{getGreeting()}</h2>
+          <p className="text-sm text-gray-500">Visão geral e desempenho comercial da Pet Rações e Variedades</p>
+        </div>
         <div className="flex items-center gap-2">
           <Calendar className="w-4 h-4 text-gray-400" />
           <select 

@@ -46,6 +46,9 @@ export const ProductService = {
     if (error) {
       console.error('Erro ao criar produto:', error);
       alert('Erro ao guardar o produto na nuvem.');
+    } else {
+      // Dispara o evento para atualizar o Dashboard e outras abas instantaneamente
+      window.dispatchEvent(new Event('storage'));
     }
   },
 
@@ -69,6 +72,9 @@ export const ProductService = {
 
     if (error) {
       console.error('Erro ao atualizar produto:', error);
+    } else {
+      // Dispara o evento para atualizar o Dashboard instantaneamente
+      window.dispatchEvent(new Event('storage'));
     }
   },
 
@@ -81,6 +87,9 @@ export const ProductService = {
 
     if (error) {
       console.error('Erro ao apagar produto:', error);
+    } else {
+      // Dispara o evento para atualizar o Dashboard instantaneamente
+      window.dispatchEvent(new Event('storage'));
     }
   }
 };
