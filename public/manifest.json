@@ -1,0 +1,21 @@
+{
+  "short_name": "Pet Rações",
+  "name": "Pet Rações e Variedades",
+  "icons": [
+    {
+      "src": "/ICONEPET.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/ICONEPET.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "/",
+"background_color": "#713f12",
+  "theme_color": "#713f12",
+  "display": "standalone",
+  "orientation": "portrait"
+}
