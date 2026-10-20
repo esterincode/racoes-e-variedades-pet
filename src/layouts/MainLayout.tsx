@@ -69,10 +69,10 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children, activeTab, set
         </button>
       </div>
 
-      {/* Sidebar (Menu Lateral) */}
+{/* Sidebar (Menu Lateral) */}
       <aside className={`
         fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-gray-200 flex flex-col transition-transform duration-300 ease-in-out
-        md:translate-x-0 md:static
+        md:translate-x-0
         ${isSidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'}
       `}>
         {/* Logótipo e Nome no Desktop */}
